@@ -1,0 +1,180 @@
+@import '@fontsource-variable/instrument-sans';
+@import '@fontsource-variable/bricolage-grotesque';
+@import '@fontsource-variable/jetbrains-mono';
+@import 'tailwindcss';
+@plugin '@tailwindcss/typography';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../views';
+@source '../../app';
+
+/*
+ * SATU DATA PANGKEP — "lembar kerja data"
+ * Kabut terang + kobalt (primer) + koral (aksen) + grafit (tinta). Kisi titik sebagai motif.
+ * Tata letak: navigasi samping (desktop) + bilah tab bawah (ponsel).
+ * Sengaja berbeda dari portal utama (navy + lime), SITANPAN (hijau tua + lime) dan Info Pangan (krem + kunyit).
+ */
+@theme {
+    --font-sans: 'Instrument Sans Variable', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+
+    --color-mist: #f3f5fa;
+    --color-line: #e3e7f1;
+    --color-line-strong: #cfd5e4;
+    --color-ink: #10131c;
+    --color-ink-soft: #383f51;
+    --color-muted: #6b7387;
+
+    --color-kobalt-50: #eef1ff;
+    --color-kobalt-100: #dfe4ff;
+    --color-kobalt-200: #c4ccff;
+    --color-kobalt-300: #9ba7ff;
+    --color-kobalt-400: #6e7dff;
+    --color-kobalt-500: #4a58ff;
+    --color-kobalt-600: #2f4bff;
+    --color-kobalt-700: #2236db;
+    --color-kobalt-800: #1e2fb0;
+    --color-kobalt-900: #1d2c8a;
+    --color-kobalt-950: #121a52;
+
+    --color-koral-50: #fff3ef;
+    --color-koral-100: #ffe3db;
+    --color-koral-200: #ffc6b6;
+    --color-koral-300: #ffa086;
+    --color-koral-400: #f9805f;
+    --color-koral-500: #f26b4b;
+    --color-koral-600: #dc4d2c;
+    --color-koral-700: #b83b20;
+
+    --color-hijau: #12a37f;
+    --color-kuning: #e6a100;
+    --color-ungu: #8f5cf0;
+    --color-sian: #0aa5c2;
+
+    --animate-marquee: marquee 70s linear infinite;
+    --animate-float: float 7s ease-in-out infinite;
+    --animate-blink: blink 1.2s steps(2, start) infinite;
+    --animate-scan: scan 5s ease-in-out infinite;
+
+    @keyframes marquee {
+        from { transform: translateX(0); }
+        to { transform: translateX(-50%); }
+    }
+    @keyframes float {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-10px); }
+    }
+    @keyframes blink {
+        to { visibility: hidden; }
+    }
+    @keyframes scan {
+        0%, 100% { transform: translateY(-30%); opacity: 0; }
+        20%, 80% { opacity: .9; }
+        50% { transform: translateY(130%); }
+    }
+}
+
+@layer base {
+    html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
+    body { @apply bg-mist text-ink antialiased; }
+    ::selection { @apply bg-kobalt-600 text-white; }
+    [x-cloak] { display: none !important; }
+    h1, h2, h3, h4, .font-display { font-family: var(--font-display); letter-spacing: -0.025em; font-variation-settings: 'wdth' 92; }
+    .num { font-variant-numeric: tabular-nums; }
+    input[type=search]::-webkit-search-cancel-button { display: none; }
+}
+
+@utility container-x {
+    @apply mx-auto w-full max-w-[1240px] px-4 sm:px-6 lg:px-10;
+}
+
+/* Kartu dasar: sudut tegas, garis tipis */
+@utility panel {
+    @apply rounded-2xl border border-line bg-white;
+}
+
+@utility panel-hover {
+    @apply transition duration-300 hover:-translate-y-0.5 hover:border-kobalt-300 hover:shadow-[0_20px_40px_-24px_rgb(47_75_255/0.45)];
+}
+
+@utility tag {
+    @apply inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-semibold;
+}
+
+@utility label-mono {
+    @apply font-mono text-[11px] font-medium tracking-[0.14em] text-muted uppercase;
+}
+
+@utility btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition duration-200 focus:outline-none focus-visible:ring-4 focus-visible:ring-kobalt-200 active:scale-[.97];
+}
+
+@utility btn-primary {
+    @apply bg-kobalt-600 text-white shadow-[0_10px_24px_-12px_rgb(47_75_255/0.8)] hover:bg-kobalt-700;
+}
+
+@utility btn-ink {
+    @apply bg-ink text-white hover:bg-ink-soft;
+}
+
+@utility btn-ghost {
+    @apply border border-line bg-white text-ink-soft hover:border-kobalt-300 hover:text-kobalt-700;
+}
+
+@utility btn-koral {
+    @apply bg-koral-500 text-white hover:bg-koral-600;
+}
+
+@utility field {
+    @apply w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-ink placeholder-muted/70 transition outline-none focus:border-kobalt-400 focus:ring-4 focus:ring-kobalt-100;
+}
+
+/* Motif kisi titik */
+@utility dots {
+    background-image: radial-gradient(rgb(16 19 28 / .13) 1px, transparent 1px);
+    background-size: 18px 18px;
+}
+
+@utility dots-light {
+    background-image: radial-gradient(rgb(255 255 255 / .16) 1px, transparent 1px);
+    background-size: 18px 18px;
+}
+
+@utility grid-lines {
+    background-image: linear-gradient(rgb(47 75 255 / .07) 1px, transparent 1px), linear-gradient(90deg, rgb(47 75 255 / .07) 1px, transparent 1px);
+    background-size: 44px 44px;
+}
+
+@utility scrollbar-none {
+    scrollbar-width: none;
+    &::-webkit-scrollbar { display: none; }
+}
+
+@utility scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-line-strong) transparent;
+}
+
+/* Animasi muncul saat terlihat (dipicu x-intersect di komponen reveal) */
+.reveal { opacity: 0; transform: translateY(18px); transition: opacity .7s cubic-bezier(.2, .7, .2, 1), transform .7s cubic-bezier(.2, .7, .2, 1); transition-delay: var(--d, 0ms); }
+.reveal.in { opacity: 1; transform: none; }
+
+/* Batang grafik tumbuh */
+.grow-y { transform-origin: bottom; animation: growY .9s cubic-bezier(.2, .8, .2, 1) both; animation-delay: var(--d, 0ms); }
+.grow-x { transform-origin: left; animation: growX .9s cubic-bezier(.2, .8, .2, 1) both; animation-delay: var(--d, 0ms); }
+@keyframes growY { from { transform: scaleY(0); } }
+@keyframes growX { from { transform: scaleX(0); } }
+
+@media (prefers-reduced-motion: reduce) {
+    .reveal { opacity: 1; transform: none; transition: none; }
+    .grow-y, .grow-x { animation: none; }
+    *, *::before, *::after { animation-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+
+/* Konten prosa halaman statis */
+.prose-sd { @apply prose prose-slate max-w-none prose-headings:font-display prose-headings:text-ink prose-a:text-kobalt-700 prose-strong:text-ink; }
+
+/* Paginasi Livewire */
+nav[role=navigation] { @apply text-sm; }

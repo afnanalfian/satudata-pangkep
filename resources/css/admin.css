@@ -1,0 +1,4 @@
+/* Utilitas Tailwind khusus view kustom panel admin (tanpa preflight agar tidak bentrok dengan Filament) */
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities) source(none);
+@source '../views/filament';
