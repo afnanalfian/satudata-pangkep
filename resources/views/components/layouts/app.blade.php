@@ -3,13 +3,35 @@
     $siteName = setting('site_name', 'Satu Data Pangkep');
     $fullTitle = $title ? $title.' · '.$siteName : $siteName.' · Portal Satu Data Kabupaten Pangkajene dan Kepulauan';
     $desc = \Illuminate\Support\Str::limit(strip_tags($description ?? setting('hero_subtitle', '')), 160);
+    $is = fn (string $pattern) => collect(explode('|', $pattern))->contains(fn ($p) => request()->routeIs($p));
+    $menu = [
+        ['Beranda', 'home', 'home'],
+        ['Dataset', 'dataset', 'dataset*'],
+        ['Metadata', 'metadata', 'metadata*'],
+        ['Infografik', 'infografik', 'infografik*'],
+        ['Diseminasi', 'diseminasi', 'diseminasi*'],
+    ];
+    $dropdowns = [
+        'Tata Kelola' => [
+            ['Data Prioritas', 'prioritas', 'prioritas', 'heroicon-o-flag', '#f26b4b', 'Data wajib hasil Forum Satu Data'],
+            ['Produsen Data', 'produsen', 'produsen*', 'heroicon-o-building-office-2', '#2f4bff', 'Perangkat daerah & kecamatan'],
+            ['Integrasi Data', 'integrasi', 'integrasi*', 'heroicon-o-arrows-right-left', '#8f5cf0', 'Data otomatis dari aplikasi OPD'],
+            ['Rencana Aksi', 'rencana-aksi', 'rencana-aksi', 'heroicon-o-clipboard-document-check', '#12a37f', 'Target tata kelola tahun berjalan'],
+        ],
+        'Layanan' => [
+            ['Permintaan Data', 'permintaan', 'permintaan', 'heroicon-o-inbox-arrow-down', '#e6a100', 'Ajukan data yang belum tersedia'],
+            ['API Developer', 'developer', 'developer', 'heroicon-o-code-bracket', '#0aa5c2', 'Akses JSON terbuka tanpa kunci'],
+            ['Tentang Satu Data', 'tentang', 'tentang*', 'heroicon-o-information-circle', '#2f4bff', 'Dasar hukum & tata kelola'],
+            ['Tanya Jawab', 'faq', 'faq', 'heroicon-o-chat-bubble-left-right', '#f26b4b', 'Pertanyaan yang sering diajukan'],
+        ],
+    ];
 @endphp
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#f3f5fa">
+    <meta name="theme-color" content="#121a52">
     <title>{{ $fullTitle }}</title>
     <meta name="description" content="{{ $desc }}">
     <meta property="og:title" content="{{ $fullTitle }}">
@@ -22,90 +44,117 @@
 <body class="min-h-screen overflow-x-hidden" x-data="{ drawer: false }" x-on:keydown.escape.window="drawer = false">
     <a href="#konten" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:rounded-lg focus:bg-kobalt-600 focus:px-4 focus:py-2 focus:text-white">Lewati ke konten</a>
 
-    {{-- ===== Navigasi samping (desktop) ===== --}}
-    <aside class="fixed inset-y-0 left-0 z-40 hidden w-[264px] flex-col border-r border-line bg-white lg:flex">
-        @include('partials.brand')
-        <div class="px-4">
-            <button type="button" x-on:click="$dispatch('open-search')" class="group flex w-full items-center gap-2 rounded-xl border border-line bg-mist px-3 py-2.5 text-left text-sm text-muted transition hover:border-kobalt-300">
-                <x-heroicon-o-magnifying-glass class="size-4" />
-                <span class="flex-1">Cari data…</span>
-                <kbd class="rounded-md border border-line bg-white px-1.5 font-mono text-[10px]">Ctrl K</kbd>
-            </button>
+    {{-- ===== Bilah info (atas) ===== --}}
+    <div class="relative hidden bg-kobalt-950 text-[12px] text-white/70 lg:block">
+        <div class="container-x flex h-9 items-center gap-4">
+            <span class="inline-flex items-center gap-2"><span class="relative flex size-1.5"><span class="absolute inline-flex size-full animate-ping rounded-full bg-hijau opacity-75"></span><span class="relative size-1.5 rounded-full bg-hijau"></span></span>Portal resmi data sektoral Pemkab Pangkajene dan Kepulauan</span>
+            <span x-data="clock" class="hidden font-mono text-[11px] text-white/50 xl:inline"><span x-text="date"></span> · <span x-text="time + ' WITA'"></span></span>
+            <nav class="ml-auto flex items-center gap-4" aria-label="Tautan luar">
+                <a href="{{ setting('portal_url', 'https://pangkepkab.go.id') }}" target="_blank" rel="noopener" class="transition hover:text-white">Portal Pangkep</a>
+                <a href="{{ setting('sdi_url', 'https://data.go.id') }}" target="_blank" rel="noopener" class="transition hover:text-white">Satu Data Indonesia</a>
+                <a href="{{ setting('bps_url', 'https://pangkepkab.bps.go.id') }}" target="_blank" rel="noopener" class="transition hover:text-white">BPS Pangkep</a>
+                <a href="{{ setting('ppid_url', 'https://eppid.pangkepkab.go.id') }}" target="_blank" rel="noopener" class="transition hover:text-white">PPID</a>
+            </nav>
         </div>
-        <div class="scrollbar-thin mt-5 flex-1 overflow-y-auto px-4 pb-4">
-            @include('partials.nav-items')
-        </div>
-        <div class="border-t border-line p-4">
-            <a href="{{ route('permintaan') }}" wire:navigate class="relative block overflow-hidden rounded-2xl bg-ink p-4 text-white">
-                <div class="dots-light absolute inset-0 opacity-60"></div>
-                <div class="relative">
-                    <div class="font-display text-[15px] leading-tight font-semibold">Data yang Anda cari belum ada?</div>
-                    <div class="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-koral-300">Ajukan permintaan <x-heroicon-m-arrow-right class="size-3.5" /></div>
-                </div>
-            </a>
-        </div>
-    </aside>
+    </div>
 
-    {{-- ===== Laci navigasi (ponsel) ===== --}}
-    <div x-show="drawer" x-cloak class="fixed inset-0 z-[60] lg:hidden" role="dialog" aria-modal="true">
-        <div x-show="drawer" x-transition.opacity class="absolute inset-0 bg-ink/50 backdrop-blur-sm" x-on:click="drawer = false"></div>
-        <div x-show="drawer" x-transition:enter="transition duration-300 ease-out" x-transition:enter-start="-translate-x-full" x-transition:leave="transition duration-200" x-transition:leave-end="-translate-x-full"
-            class="absolute inset-y-0 left-0 flex w-[84%] max-w-[320px] flex-col bg-white shadow-2xl">
-            <div class="flex items-center justify-between pr-3">
+    {{-- ===== Navigasi utama ===== --}}
+    <header class="sticky top-0 z-40 border-b border-line/70 bg-white/85 backdrop-blur-xl">
+        <div class="h-[3px] bg-gradient-to-r from-kobalt-600 via-ungu to-koral-500"></div>
+        <div class="container-x flex h-16 items-center gap-4 lg:h-[72px]">
+            <a href="{{ route('home') }}" wire:navigate class="flex shrink-0 items-center gap-2.5">
+                <img src="{{ media_url(setting('logo', 'images/logo-pangkep.png')) }}" alt="Lambang Kabupaten Pangkajene dan Kepulauan" class="size-9 object-contain lg:size-10">
+                <span class="leading-none">
+                    <span class="block font-display text-[18px] font-bold tracking-tight lg:text-[19px]">satudata<span class="text-kobalt-600">.</span><span class="text-koral-500">pangkep</span></span>
+                    <span class="label-mono mt-1 block !text-[9px] !tracking-[0.16em] lg:hidden xl:block">Kab. Pangkajene & Kepulauan</span>
+                </span>
+            </a>
+
+            <nav class="ml-auto hidden items-center lg:flex xl:gap-0.5" aria-label="Navigasi utama">
+                @foreach ($menu as [$label, $route, $pattern])
+                    <a href="{{ route($route) }}" wire:navigate @class([
+                        'relative rounded-lg px-2.5 py-2 text-[14px] xl:px-3 font-semibold whitespace-nowrap transition',
+                        'text-kobalt-700 after:absolute after:inset-x-3 after:-bottom-[15px] after:h-[3px] after:rounded-full after:bg-kobalt-600' => $is($pattern),
+                        'text-ink-soft hover:bg-kobalt-50 hover:text-kobalt-700' => ! $is($pattern),
+                    ])>{{ $label }}</a>
+                @endforeach
+                @foreach ($dropdowns as $group => $items)
+                    @php $groupActive = collect($items)->contains(fn ($it) => $is($it[2])); @endphp
+                    <div class="relative" x-data="{ open: false }" x-on:mouseenter="open = true" x-on:mouseleave="open = false" x-on:keydown.escape="open = false">
+                        <button type="button" x-on:click="open = !open" :aria-expanded="open" @class([
+                            'relative inline-flex items-center gap-1 rounded-lg px-2.5 py-2 text-[14px] xl:px-3 font-semibold whitespace-nowrap transition',
+                            'text-kobalt-700 after:absolute after:inset-x-3 after:-bottom-[15px] after:h-[3px] after:rounded-full after:bg-kobalt-600' => $groupActive,
+                            'text-ink-soft hover:bg-kobalt-50 hover:text-kobalt-700' => ! $groupActive,
+                        ])>
+                            {{ $group }} <x-heroicon-m-chevron-down class="size-4 transition" ::class="open && 'rotate-180'" />
+                        </button>
+                        <div x-show="open" x-cloak x-transition:enter="transition duration-200 ease-out" x-transition:enter-start="opacity-0 translate-y-1" x-transition:leave="transition duration-150" x-transition:leave-end="opacity-0"
+                            class="absolute top-full right-0 w-[340px] pt-3">
+                            <div class="rounded-2xl border border-line bg-white p-2 shadow-[0_30px_60px_-24px_rgb(18_26_82/.35)]">
+                                @foreach ($items as [$label, $route, $pattern, $icon, $color, $hint])
+                                    <a href="{{ route($route) }}" wire:navigate x-on:click="open = false" @class(['group flex items-start gap-3 rounded-xl p-2.5 transition hover:bg-mist', 'bg-mist' => $is($pattern)])>
+                                        <span class="grid size-9 shrink-0 place-items-center rounded-xl transition group-hover:scale-105" style="background: {{ $color }}1a; color: {{ $color }}"><x-dynamic-component :component="$icon" class="size-5" /></span>
+                                        <span class="min-w-0">
+                                            <span class="block text-[14px] font-semibold text-ink">{{ $label }}</span>
+                                            <span class="block text-xs text-muted">{{ $hint }}</span>
+                                        </span>
+                                    </a>
+                                @endforeach
+                            </div>
+                        </div>
+                    </div>
+                @endforeach
+            </nav>
+
+            <div class="ml-auto flex items-center gap-1.5 lg:ml-2">
+                <button type="button" x-on:click="$dispatch('open-search')" class="group flex items-center gap-2 rounded-xl border border-line bg-mist/70 p-2.5 text-sm text-muted transition hover:border-kobalt-300 hover:text-kobalt-700 xl:py-2 xl:pr-2 xl:pl-3" aria-label="Cari data">
+                    <x-heroicon-o-magnifying-glass class="size-5 xl:size-4" />
+                    <span class="hidden xl:inline">Cari</span>
+                    <kbd class="hidden rounded-md border border-line bg-white px-1.5 font-mono text-[10px] whitespace-nowrap xl:inline">Ctrl K</kbd>
+                </button>
+                <a href="/admin" class="btn btn-primary hidden !py-2.5 sm:inline-flex lg:!px-3 xl:!px-4" aria-label="Masuk"><x-heroicon-o-arrow-right-end-on-rectangle class="size-4" /><span class="lg:hidden xl:inline">Masuk</span></a>
+                <button type="button" x-on:click="drawer = true" class="-mr-1 grid size-11 place-items-center rounded-xl text-ink hover:bg-mist lg:hidden" aria-label="Buka menu"><x-heroicon-o-bars-3 class="size-6" /></button>
+            </div>
+        </div>
+    </header>
+
+    {{-- ===== Laci menu (tablet & ponsel) ===== --}}
+    <div x-show="drawer" x-cloak class="fixed inset-0 z-[60] lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
+        <div x-show="drawer" x-transition.opacity class="absolute inset-0 bg-kobalt-950/60 backdrop-blur-sm" x-on:click="drawer = false"></div>
+        <div x-show="drawer" x-transition:enter="transition duration-300 ease-out" x-transition:enter-start="translate-x-full" x-transition:leave="transition duration-200" x-transition:leave-end="translate-x-full"
+            class="absolute inset-y-0 right-0 flex w-[86%] max-w-[360px] flex-col bg-white shadow-2xl">
+            <div class="h-[3px] shrink-0 bg-gradient-to-r from-kobalt-600 via-ungu to-koral-500"></div>
+            <div class="flex items-center justify-between py-1 pr-3">
                 @include('partials.brand')
                 <button x-on:click="drawer = false" class="grid size-10 place-items-center rounded-xl text-muted hover:bg-mist" aria-label="Tutup menu"><x-heroicon-o-x-mark class="size-5" /></button>
             </div>
-            <div class="flex-1 overflow-y-auto px-4 pb-24" x-on:click="if ($event.target.closest('a')) drawer = false">
+            <div class="flex-1 overflow-y-auto px-4 pb-6" x-on:click="if ($event.target.closest('a')) drawer = false">
                 @include('partials.nav-items')
             </div>
-        </div>
-    </div>
-
-    <div class="lg:pl-[264px]">
-        {{-- ===== Bilah atas ===== --}}
-        <header class="sticky top-0 z-30 border-b border-line/80 bg-mist/80 backdrop-blur-xl">
-            <div class="container-x flex h-14 items-center gap-3 lg:h-16">
-                <button x-on:click="drawer = true" class="-ml-1 grid size-10 place-items-center rounded-xl text-ink hover:bg-white lg:hidden" aria-label="Buka menu"><x-heroicon-o-bars-3-bottom-left class="size-6" /></button>
-                <a href="{{ route('home') }}" wire:navigate class="flex items-center gap-2 lg:hidden">
-                    <img src="{{ media_url(setting('logo', 'images/logo-pangkep.png')) }}" alt="" class="size-7 object-contain">
-                    <span class="font-display text-[17px] font-bold tracking-tight">satudata<span class="text-kobalt-600">.</span></span>
-                </a>
-                <nav class="hidden min-w-0 items-center gap-1.5 text-sm text-muted lg:flex" aria-label="Remah roti">
-                    <a href="{{ route('home') }}" wire:navigate class="hover:text-ink">Satu Data</a>
-                    @foreach ($crumbs as $label => $url)
-                        <x-heroicon-m-chevron-right class="size-3.5 shrink-0 text-line-strong" />
-                        @if ($url)<a href="{{ $url }}" wire:navigate class="truncate hover:text-ink">{{ $label }}</a>@else<span class="truncate font-medium text-ink">{{ $label }}</span>@endif
-                    @endforeach
-                </nav>
-                <div class="ml-auto flex items-center gap-2">
-                    <div x-data="clock" class="hidden items-center gap-2 rounded-lg border border-line bg-white px-2.5 py-1.5 font-mono text-[11px] text-ink-soft md:flex">
-                        <span class="size-1.5 rounded-full bg-hijau"></span><span x-text="date"></span><span class="text-line-strong">|</span><span x-text="time + ' WITA'"></span>
-                    </div>
-                    <button x-on:click="$dispatch('open-search')" class="grid size-10 place-items-center rounded-xl text-ink hover:bg-white lg:hidden" aria-label="Cari"><x-heroicon-o-magnifying-glass class="size-5" /></button>
-                    <a href="{{ setting('portal_url', 'https://pangkepkab.go.id') }}" target="_blank" rel="noopener" class="hidden items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-ink-soft hover:bg-white sm:inline-flex">Portal Pangkep <x-heroicon-m-arrow-up-right class="size-3.5" /></a>
-                    <a href="/admin" class="btn btn-ink hidden !py-2 sm:inline-flex"><x-heroicon-o-lock-closed class="size-4" /> Masuk</a>
-                </div>
+            <div class="grid grid-cols-2 gap-2 border-t border-line p-4">
+                <a href="{{ route('permintaan') }}" wire:navigate x-on:click="drawer = false" class="btn btn-ghost">Minta data</a>
+                <a href="/admin" class="btn btn-primary"><x-heroicon-o-arrow-right-end-on-rectangle class="size-4" /> Masuk</a>
             </div>
-        </header>
-
-        <main id="konten" class="pb-24 lg:pb-0">
-            {{ $slot }}
-        </main>
-
-        @include('partials.footer')
+        </div>
     </div>
 
-    {{-- ===== Bilah tab bawah (ponsel) ===== --}}
-    <nav class="fixed inset-x-3 bottom-3 z-50 lg:hidden" style="padding-bottom: env(safe-area-inset-bottom)" aria-label="Navigasi cepat">
-        <div class="grid grid-cols-5 rounded-2xl border border-white/10 bg-ink/95 p-1.5 shadow-2xl shadow-ink/30 backdrop-blur">
-            @foreach ([['Beranda', 'home', 'heroicon-o-home', 'home'], ['Dataset', 'dataset', 'heroicon-o-circle-stack', 'dataset*'], ['Grafik', 'infografik', 'heroicon-o-chart-pie', 'infografik*'], ['Metadata', 'metadata', 'heroicon-o-document-magnifying-glass', 'metadata*']] as [$l, $r, $ic, $p])
-                <a href="{{ route($r) }}" wire:navigate @class(['flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-[10px] font-semibold transition', 'bg-kobalt-600 text-white' => request()->routeIs($p), 'text-white/60' => ! request()->routeIs($p)])>
-                    <x-dynamic-component :component="$ic" class="size-5" />{{ $l }}
-                </a>
-            @endforeach
-            <button x-on:click="drawer = true" class="flex flex-col items-center gap-0.5 rounded-xl py-1.5 text-[10px] font-semibold text-white/60"><x-heroicon-o-squares-2x2 class="size-5" />Lainnya</button>
-        </div>
-    </nav>
+    @if ($crumbs)
+        <nav class="border-b border-line bg-white" aria-label="Remah roti">
+            <div class="container-x scrollbar-none flex h-11 items-center gap-1.5 overflow-x-auto text-[13px] whitespace-nowrap text-muted">
+                <a href="{{ route('home') }}" wire:navigate class="inline-flex items-center gap-1 hover:text-kobalt-700"><x-heroicon-m-home class="size-3.5" /> Beranda</a>
+                @foreach ($crumbs as $label => $url)
+                    <x-heroicon-m-chevron-right class="size-3.5 shrink-0 text-line-strong" />
+                    @if ($url)<a href="{{ $url }}" wire:navigate class="hover:text-kobalt-700">{{ $label }}</a>@else<span class="truncate font-semibold text-ink">{{ $label }}</span>@endif
+                @endforeach
+            </div>
+        </nav>
+    @endif
+
+    <main id="konten">
+        {{ $slot }}
+    </main>
+
+    @include('partials.footer')
 
     <livewire:global-search />
     @livewireScripts

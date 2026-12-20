@@ -12,7 +12,9 @@
 @endphp
 <x-layouts.app :title="$d->title" :description="$d->description" :crumbs="['Dataset' => route('dataset'), \Illuminate\Support\Str::limit($d->title, 50) => null]">
     <section class="relative overflow-hidden border-b border-line bg-white">
+        <div class="absolute inset-0" style="background: radial-gradient(55% 130% at 100% 0%, {{ $d->sector->color }}26 0%, transparent 62%), radial-gradient(35% 90% at 0% 100%, #2f4bff0f 0%, transparent 70%)"></div>
         <div class="absolute inset-y-0 right-0 w-1/2 dots opacity-60 [mask-image:linear-gradient(90deg,transparent,black)]"></div>
+        <div class="absolute inset-x-0 bottom-0 h-[3px]" style="background: linear-gradient(90deg, {{ $d->sector->color }}, {{ $d->sector->color }}55 40%, transparent 80%)"></div>
         <div class="container-x relative py-8 md:py-10">
             <div class="flex flex-wrap items-center gap-1.5">
                 <a href="{{ route('infografik.sektor', $d->sector->slug) }}" wire:navigate class="tag font-mono" style="background: {{ $d->sector->color }}14; color: {{ $d->sector->color }}">{{ $d->sector->code }} · {{ $d->sector->name }}</a>

@@ -131,7 +131,7 @@ document.addEventListener('alpine:init', () => {
                     const r = Math.min(4, bw / 2, hh);
                     const d = `M${x},${y0} V${y1 + r} Q${x},${y1} ${x + r},${y1} H${x + bw - r} Q${x + bw},${y1} ${x + bw},${y1 + r} V${y0} Z`;
                     const dim = this.hover !== null && this.hover !== i ? ' fill-opacity=".45"' : '';
-                    out.push(`<path class="grow-y" style="--d:${i * 40}ms;transform-box:fill-box" d="${d}" fill="${s.color}"${dim}/>`);
+                    out.push(`<path class="grow-y" style="--d:${i * 40}ms;transform-box:fill-box" d="${d}" fill="${(s.colors && s.colors[i]) || s.color}"${dim}/>`);
                 }));
             } else {
                 this.series.forEach((s, si) => {

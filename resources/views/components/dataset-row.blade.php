@@ -1,5 +1,6 @@
 @props(['d', 'compact' => false])
-<article {{ $attributes->class('group panel panel-hover relative grid gap-4 p-4 sm:p-5 md:grid-cols-[1fr_190px_170px]') }}>
+<article {{ $attributes->class('group panel panel-hover relative grid gap-4 overflow-hidden p-4 sm:p-5 md:grid-cols-[1fr_190px_170px]') }}>
+    <span class="absolute inset-y-0 left-0 w-1 opacity-70 transition-all duration-300 group-hover:w-1.5 group-hover:opacity-100" style="background: linear-gradient(180deg, {{ $d->sector->color }}, {{ $d->sector->color }}55)"></span>
     <div class="min-w-0">
         <div class="mb-2 flex flex-wrap items-center gap-1.5">
             <span class="tag font-mono" style="background: {{ $d->sector->color }}14; color: {{ $d->sector->color }}">{{ $d->sector->code }}</span>

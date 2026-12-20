@@ -6,8 +6,8 @@ bersama BPS sebagai pembina data dan seluruh perangkat daerah sebagai produsen d
 TALL stack: Tailwind CSS 4, Alpine.js, Laravel 13, Livewire 4, panel admin Filament 5. Grafik dibuat sendiri dengan SVG (tanpa
 pustaka grafik), jadi ringan dan tanpa CDN.
 
-Tampilan sengaja berbeda dari portal utama, SITANPAN, dan Info Pangan: navigasi samping ala aplikasi (desktop) + bilah tab bawah
-(ponsel), palet kabut terang + kobalt + koral, font Bricolage Grotesque + Instrument Sans + JetBrains Mono, motif kisi titik.
+Tampilan sengaja berbeda dari portal utama, SITANPAN, dan Info Pangan: navigasi atas dengan menu tarik-turun + laci menu di
+ponsel, hero kobalt gelap bergradasi, palet kabut terang + kobalt + koral dengan aksen warna per sektor, font Bricolage Grotesque + Instrument Sans + JetBrains Mono, motif kisi titik.
 
 ## Kebutuhan
 - PHP 8.3+ (ekstensi: sqlite/mysql, intl, mbstring, fileinfo, zip)
@@ -49,7 +49,7 @@ Panel admin: `/admin` (`/login` diarahkan otomatis). **Ganti semua password sebe
 - **Tata kelola**: data prioritas, produsen data (per OPD & kecamatan), rencana aksi Satu Data dengan progres.
 - **Layanan**: permintaan data bertiket + lacak status, dokumentasi **API terbuka** (`/api/v1/datasets`, `/api/v1/datasets/{slug}`,
   `/api/v1/sektor`, `/api/v1/produsen`, `/api/v1/statistik`), halaman tentang, dasar hukum, forum satu data, kebijakan data, FAQ.
-- Pencarian global (Ctrl/⌘ K), jam WITA, mode ponsel dengan bilah tab bawah, animasi muncul halus (menghormati *reduce motion*).
+- Pencarian global (Ctrl/⌘ K), jam WITA, laci menu di ponsel, animasi muncul halus (menghormati *reduce motion*).
 
 ## Panel admin
 - **Dataset**: isi identitas & klasifikasi, nilai data dalam tabel (tahun × rincian), **Impor CSV** (tempel dari Excel/Sheets,

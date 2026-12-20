@@ -1,9 +1,9 @@
 {{--
     Grafik batang/garis/area (SVG via Alpine). Dengan legenda (≥2 seri), tooltip, dan tombol tampilan tabel.
-    labels: array label sumbu-x. series: [['name' => .., 'color' => .., 'data' => [..]]].
+    labels: array label sumbu-x. series: [['name' => .., 'color' => .., 'colors' => [..] (opsional, warna per batang), 'data' => [..]]].
 --}}
 @props(['type' => 'bar', 'labels' => [], 'series' => [], 'unit' => '', 'height' => 280, 'table' => true, 'percent' => false, 'pick' => null, 'caption' => null])
-@php $cfg = ['type' => $type, 'labels' => array_values($labels), 'series' => array_values(array_map(fn ($s) => ['name' => $s['name'], 'color' => $s['color'], 'data' => array_values($s['data'])], $series)), 'unit' => $unit, 'height' => $height, 'percent' => $percent]; @endphp
+@php $cfg = ['type' => $type, 'labels' => array_values($labels), 'series' => array_values(array_map(fn ($s) => ['name' => $s['name'], 'color' => $s['color'], 'colors' => isset($s['colors']) ? array_values($s['colors']) : null, 'data' => array_values($s['data'])], $series)), 'unit' => $unit, 'height' => $height, 'percent' => $percent]; @endphp
 <div x-data="{ view: 'chart' }" {{ $attributes->class('relative') }}>
     <div class="mb-3 flex flex-wrap items-center gap-x-4 gap-y-2">
         @if (count($series) > 1)
