@@ -51,6 +51,7 @@ class ContentSeeder extends Seeder
             'instagram' => 'https://instagram.com/diskominfo.pangkep',
             'youtube' => 'https://youtube.com/@pemkabpangkep',
             'show_request_form' => '1',
+            ...Setting::PIMPINAN,
         ] as $k => $v) {
             Setting::create(['key' => $k, 'value' => $v]);
         }

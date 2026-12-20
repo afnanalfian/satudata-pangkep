@@ -117,6 +117,45 @@
         </div>
     </section>
 
+    {{-- ================= PIMPINAN DAERAH ================= --}}
+    <section class="container-x py-8">
+        <div class="panel relative overflow-hidden">
+            <div class="dots absolute inset-0 opacity-60"></div>
+            <div class="relative grid gap-8 p-5 sm:p-8 xl:grid-cols-[1fr_1.25fr] xl:items-center xl:gap-12">
+                <x-reveal>
+                    <div class="label-mono flex items-center gap-2"><span class="h-px w-6 bg-koral-500"></span> Pimpinan daerah</div>
+                    <h2 class="mt-3 font-display text-3xl leading-[1.05] font-bold tracking-tight text-balance sm:text-4xl">Membangun Pangkep dengan <span class="text-kobalt-600">data yang dapat dipercaya</span>.</h2>
+                    <p class="mt-4 max-w-lg text-[15px] leading-relaxed text-muted">{{ setting('pimpinan_pesan') }}</p>
+                    <div class="mt-6 flex flex-wrap items-center gap-2">
+                        <span class="tag border border-line bg-white text-ink-soft"><x-heroicon-m-calendar-days class="size-3.5 text-kobalt-600" /> Masa jabatan {{ setting('pimpinan_periode') }}</span>
+                        <span class="tag border border-line bg-white text-ink-soft italic">“Kualleangi tallanga na towalia”</span>
+                    </div>
+                </x-reveal>
+
+                <div class="grid w-full max-w-2xl grid-cols-2 gap-3 sm:gap-4 xl:max-w-none">
+                    @foreach ([
+                        ['Bupati', setting('bupati_nama'), setting('bupati_foto'), 'from-kobalt-600 to-kobalt-900', 'bg-kobalt-400'],
+                        ['Wakil Bupati', setting('wabup_nama'), setting('wabup_foto'), 'from-koral-500 to-koral-700', 'bg-koral-300'],
+                    ] as $i => [$role, $name, $photo, $grad, $glow])
+                        <x-reveal :delay="120 + $i * 120" class="h-full">
+                            <figure class="group flex h-full flex-col overflow-hidden rounded-3xl border border-line bg-white shadow-[0_20px_40px_-28px_rgb(16_19_28/0.45)]">
+                                <div class="relative aspect-[4/5] overflow-hidden bg-gradient-to-b {{ $grad }}">
+                                    <div class="dots-light absolute inset-0 opacity-70"></div>
+                                    <div class="absolute -bottom-10 left-1/2 size-3/4 -translate-x-1/2 rounded-full {{ $glow }} opacity-40 blur-3xl"></div>
+                                    <img src="{{ media_url($photo) }}" alt="Foto {{ $role }} Pangkep, {{ $name }}" loading="lazy"
+                                        class="absolute inset-x-0 bottom-0 mx-auto h-[94%] w-auto max-w-none object-contain object-bottom drop-shadow-[0_12px_20px_rgb(0_0_0/0.25)] transition duration-700 group-hover:scale-[1.04]">
+                                </div>
+                                <figcaption class="flex flex-1 flex-col p-3.5 sm:p-4">
+                                    <div class="label-mono">{{ $role }}<span class="hidden sm:inline"> Pangkajene dan Kepulauan</span></div>
+                                    <div class="mt-1.5 font-display text-[15px] leading-snug font-bold text-balance sm:text-lg">{{ $name }}</div>
+                                </figcaption>
+                            </figure>
+                        </x-reveal>
+                    @endforeach
+                </div>
+            </div>
+        </div>
+    </section>
     {{-- ================= GRAFIK PER SEKTOR ================= --}}
     <section class="container-x py-8">
         <x-section-head eyebrow="Peta katalog" title="Jumlah data per kategori sektoral" :link="route('infografik')" link-label="Buka infografik">

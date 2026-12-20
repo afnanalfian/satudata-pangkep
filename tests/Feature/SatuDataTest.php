@@ -36,6 +36,17 @@ class SatuDataTest extends TestCase
         }
     }
 
+    public function test_beranda_menampilkan_pimpinan_daerah(): void
+    {
+        $this->get('/')->assertOk()
+            ->assertSee('Dr. H. Muhammad Yusran Lalogau, S.Pi, M.Si')
+            ->assertSee('Drs. H. Abd. Rahman Assagaf, M.I.Kom')
+            ->assertSee('images/pimpinan/bupati.png');
+
+        $admin = User::where('role', 'super_admin')->first();
+        $this->actingAs($admin)->get('/admin/pengaturan')->assertOk()->assertSee('Nama lengkap Bupati');
+    }
+
     public function test_unduh_csv_json_dan_api(): void
     {
         $d = Dataset::published()->where('is_available', true)->with('values')->first();

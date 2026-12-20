@@ -41,11 +41,17 @@ class SiteSettings extends Page
         'site_name', 'site_full', 'agency', 'agency_short', 'logo', 'hero_title', 'hero_subtitle', 'search_words',
         'address', 'email', 'phone', 'whatsapp', 'office_hours',
         'instagram', 'youtube', 'portal_url', 'ppid_url', 'sdi_url', 'bps_url',
+        'bupati_nama', 'bupati_foto', 'wabup_nama', 'wabup_foto', 'pimpinan_periode', 'pimpinan_pesan',
     ];
 
     public function mount(): void
     {
         $values = Setting::whereIn('key', self::KEYS)->pluck('value', 'key')->all();
+        foreach (Setting::PIMPINAN as $key => $default) {
+            if (blank($values[$key] ?? null) && ! str_ends_with($key, '_foto')) {
+                $values[$key] = $default;
+            }
+        }
         $this->form->fill($values);
     }
 
@@ -64,6 +70,14 @@ class SiteSettings extends Page
                     TextInput::make('hero_title')->label('Judul (untuk SEO)'),
                     Textarea::make('hero_subtitle')->label('Deskripsi beranda')->rows(3),
                     TextInput::make('search_words')->label('Contoh kata kunci pencarian')->helperText('Pisahkan dengan tanda | (garis tegak). Muncul bergantian di kotak pencarian.'),
+                ]),
+                Tab::make('Pimpinan')->icon('heroicon-o-user-group')->columns(2)->schema([
+                    TextInput::make('bupati_nama')->label('Nama lengkap Bupati')->required(),
+                    TextInput::make('wabup_nama')->label('Nama lengkap Wakil Bupati')->required(),
+                    FileUpload::make('bupati_foto')->label('Foto Bupati')->image()->disk('public')->directory('pimpinan')->helperText('PNG latar transparan, potret setengah badan. Kosongkan untuk memakai foto bawaan.'),
+                    FileUpload::make('wabup_foto')->label('Foto Wakil Bupati')->image()->disk('public')->directory('pimpinan')->helperText('PNG latar transparan, potret setengah badan. Kosongkan untuk memakai foto bawaan.'),
+                    TextInput::make('pimpinan_periode')->label('Masa jabatan'),
+                    Textarea::make('pimpinan_pesan')->label('Teks pengantar di beranda')->rows(3)->columnSpanFull(),
                 ]),
                 Tab::make('Kontak')->icon('heroicon-o-map-pin')->columns(2)->schema([
                     Textarea::make('address')->label('Alamat kantor')->rows(2)->columnSpanFull(),
@@ -104,7 +118,7 @@ class SiteSettings extends Page
                 continue;
             }
             $value = $data[$key];
-            if ($key === 'logo' && blank($value)) {
+            if (in_array($key, ['logo', 'bupati_foto', 'wabup_foto'], true) && blank($value)) {
                 continue;
             }
             Setting::updateOrCreate(['key' => $key], ['value' => $value]);
